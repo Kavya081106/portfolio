@@ -173,6 +173,25 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .intro-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 280px);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .intro-copy { min-width: 0; }
+
+    .hero-art {
+      width: 100%;
+      max-width: 280px;
+      justify-self: end;
+      display: block;
+      border-radius: 12px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 16px rgba(0, 140, 255, 0.14));
+    }
+
     .tagline {
       color: var(--muted);
       margin: 0 0 12px 0;
@@ -349,6 +368,15 @@
       font-size: 13px;
     }
 
+    @media (max-width: 700px) {
+      .intro-layout { grid-template-columns: 1fr; }
+      .hero-art {
+        max-width: 240px;
+        justify-self: center;
+        margin-top: 8px;
+      }
+    }
+
     @media (max-width: 880px) {
       .col-right { width: 100%; }
       main { flex-direction: column-reverse; }
@@ -372,7 +400,7 @@
           <i class="fa fa-link"></i> Copy Link
         </button>
         <button class="btn" id="toggleTheme" type="button" title="Toggle dark / light">
-          <i class="fa fa-moon"></i> <span id="toggleLabel">Dark</span>
+          <i class="fa fa-moon" aria-hidden="true"></i> <span id="toggleLabel">Dark</span>
         </button>
       </div>
     </header>
@@ -380,6 +408,8 @@
     <main>
       <section class="col-left">
         <div class="card" role="region" aria-label="Introduction">
+          <div class="intro-layout">
+            <div class="intro-copy">
           <p class="name">Hi, I'm Kavya Vyas</p>
           <p class="tagline">AI/ML Engineer · Full-Stack &amp; Software Developer · Darshan University</p>
 
@@ -411,6 +441,12 @@
             <a href="https://builder.aws.com/community/@kavyabuilds" target="_blank" rel="noopener noreferrer">
               <img src="https://img.shields.io/badge/AWS%20Builder-@kavyabuilds-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" alt="AWS Builder">
             </a>
+          </div>
+            </div>
+            <img class="hero-art" src="assets/hooded-girl-developer.png"
+                 alt="Neon illustration of a hooded girl developer coding on a laptop"
+                 loading="eager"
+                 onerror="this.hidden=true" />
           </div>
         </div>
 
@@ -562,21 +598,30 @@
     const root = document.documentElement;
     const toggle = document.getElementById('toggleTheme');
 
+    const toggleLabel = document.getElementById('toggleLabel');
+
     function applyTheme(theme) {
-      if (theme === 'light') {
-        root.classList.add('light');
-        toggle.innerHTML = '<i class="fa fa-sun"></i> <span>Light</span>';
-      } else {
-        root.classList.remove('light');
-        toggle.innerHTML = '<i class="fa fa-moon"></i> <span>Dark</span>';
-      }
+      const isLight = theme === 'light';
+      root.classList.toggle('light', isLight);
+      toggle.querySelector('i').className = isLight ? 'fa fa-sun' : 'fa fa-moon';
+      toggleLabel.textContent = isLight ? 'Light' : 'Dark';
     }
 
-    applyTheme(localStorage.getItem('kv_theme') || 'dark');
+    let savedTheme = 'dark';
+    try {
+      savedTheme = localStorage.getItem('kv_theme') || 'dark';
+    } catch (error) {
+      // The page still works when browser storage is unavailable.
+    }
+    applyTheme(savedTheme);
 
     toggle.addEventListener('click', () => {
       const next = root.classList.contains('light') ? 'dark' : 'light';
-      localStorage.setItem('kv_theme', next);
+      try {
+        localStorage.setItem('kv_theme', next);
+      } catch (error) {
+        // Theme changes still apply for the current page session.
+      }
       applyTheme(next);
     });
 
